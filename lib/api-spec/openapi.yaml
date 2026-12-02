@@ -1,0 +1,304 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: RentaNova API - Plataforma de análisis de inversión inmobiliaria para Santa Cruz de la Sierra, Bolivia
+servers:
+  - url: /api
+tags:
+  - { name: health }
+  - { name: analysis }
+  - { name: properties }
+  - { name: zones }
+  - { name: comparables }
+  - { name: dashboard }
+  - { name: reports }
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      responses:
+        "200": { description: Healthy, content: { application/json: { schema: { $ref: "#/components/schemas/HealthStatus" } } } }
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      responses:
+        "200": { description: Dashboard summary, content: { application/json: { schema: { $ref: "#/components/schemas/DashboardSummary" } } } }
+  /dashboard/recent-analyses:
+    get:
+      operationId: getRecentAnalyses
+      tags: [dashboard]
+      responses:
+        "200": { description: Recent analyses, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AnalysisSummary" } } } } }
+  /zones:
+    get:
+      operationId: getZones
+      tags: [zones]
+      responses:
+        "200": { description: Zones, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ZoneProfile" } } } } }
+  /zones/{zoneId}:
+    get:
+      operationId: getZone
+      tags: [zones]
+      parameters:
+        - { name: zoneId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Zone, content: { application/json: { schema: { $ref: "#/components/schemas/ZoneProfile" } } } }
+  /analyses:
+    get:
+      operationId: getAnalyses
+      tags: [analysis]
+      parameters:
+        - { name: zone, in: query, schema: { type: string } }
+        - { name: strategy, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200": { description: Analyses, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Analysis" } } } } }
+    post:
+      operationId: createAnalysis
+      tags: [analysis]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CreateAnalysisBody" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Analysis" } } } }
+  /analyses/{analysisId}:
+    get:
+      operationId: getAnalysis
+      tags: [analysis]
+      parameters:
+        - { name: analysisId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Analysis, content: { application/json: { schema: { $ref: "#/components/schemas/Analysis" } } } }
+    delete:
+      operationId: deleteAnalysis
+      tags: [analysis]
+      parameters:
+        - { name: analysisId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted }
+  /analyses/{analysisId}/report:
+    get:
+      operationId: getAnalysisReport
+      tags: [reports]
+      parameters:
+        - { name: analysisId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Report, content: { application/json: { schema: { $ref: "#/components/schemas/AnalysisReport" } } } }
+  /comparables:
+    get:
+      operationId: getComparables
+      tags: [comparables]
+      parameters:
+        - { name: zone, in: query, schema: { type: string } }
+        - { name: propertyType, in: query, schema: { type: string } }
+        - { name: bedrooms, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: Comparables, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ComparableProperty" } } } } }
+  /estimate:
+    post:
+      operationId: estimateRental
+      tags: [analysis]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PropertyInputs" } } }
+      responses:
+        "200": { description: Estimate, content: { application/json: { schema: { $ref: "#/components/schemas/RentalEstimateResult" } } } }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties: { status: { type: string } }
+      required: [status]
+    DashboardSummary:
+      type: object
+      properties:
+        totalAnalyses: { type: integer }
+        averageRoi: { type: number }
+        averageMonthlyRent: { type: number }
+        topZone: { type: string }
+        bestStrategy: { type: string }
+        analysesThisMonth: { type: integer }
+        averageInvestmentScore: { type: number }
+      required: [totalAnalyses, averageRoi, averageMonthlyRent, topZone, bestStrategy, analysesThisMonth, averageInvestmentScore]
+    AnalysisSummary:
+      type: object
+      properties:
+        id: { type: string }
+        address: { type: string }
+        zone: { type: string }
+        propertyType: { type: string }
+        bedrooms: { type: integer }
+        strategy: { type: string }
+        investmentScore: { type: number }
+        estimatedMonthlyRent: { type: number }
+        roi: { type: number }
+        createdAt: { type: string }
+      required: [id, address, zone, propertyType, bedrooms, strategy, investmentScore, estimatedMonthlyRent, roi, createdAt]
+    ZoneProfile:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        displayName: { type: string }
+        demandIntensity: { type: number }
+        rentalLevel: { type: number }
+        shortTermAttractiveness: { type: number }
+        investorAppeal: { type: number }
+        serviceDensity: { type: number }
+        commercialDensity: { type: number }
+        corporateDemand: { type: number }
+        tourismPotential: { type: number }
+        avgPricePerM2: { type: number }
+        avgTraditionalRentPerM2: { type: number }
+        avgShortTermNightlyRate: { type: number }
+        baseOccupancyRate: { type: number }
+        description: { type: string }
+        nearbyPOIs: { type: array, items: { type: string } }
+      required: [id, name, displayName, demandIntensity, rentalLevel, shortTermAttractiveness, investorAppeal, serviceDensity, commercialDensity, corporateDemand, tourismPotential, avgPricePerM2, avgTraditionalRentPerM2, avgShortTermNightlyRate, baseOccupancyRate, description, nearbyPOIs]
+    PropertyInputs:
+      type: object
+      properties:
+        address: { type: string }
+        zone: { type: string }
+        propertyType: { type: string, enum: [departamento, casa, estudio, penthouse, local_comercial, oficina] }
+        builtAreaM2: { type: number }
+        landAreaM2: { type: number }
+        bedrooms: { type: integer }
+        bathrooms: { type: integer }
+        parkingSpots: { type: integer }
+        floor: { type: integer }
+        ageYears: { type: integer }
+        condition: { type: string, enum: [excelente, bueno, regular, requiere_renovacion] }
+        furnished: { type: boolean }
+        amenities: { type: array, items: { type: string } }
+        purchasePrice: { type: number }
+        renovationCost: { type: number }
+        notaryCost: { type: number }
+        agentCommission: { type: number }
+        monthlyExpenses: { type: number }
+        managementFee: { type: number }
+        maintenanceFee: { type: number }
+        cleaningFee: { type: number }
+        internetCost: { type: number }
+        utilitiesCost: { type: number }
+        strategy: { type: string, enum: [tradicional, temporal, turistico, comparar] }
+      required: [address, zone, propertyType, builtAreaM2, bedrooms, bathrooms, strategy]
+    FinancialScenario:
+      type: object
+      properties:
+        monthlyRent: { type: number }
+        annualRent: { type: number }
+        occupancyRate: { type: number }
+        annualGrossIncome: { type: number }
+        annualNetIncome: { type: number }
+        operationalCosts: { type: number }
+        roiGross: { type: number }
+        roiNet: { type: number }
+        capRate: { type: number }
+        paybackYears: { type: number }
+        dailyRate: { type: number }
+      required: [monthlyRent, annualRent, occupancyRate, annualGrossIncome, annualNetIncome, operationalCosts, roiGross, roiNet, capRate, paybackYears]
+    ScenarioBreakdown:
+      type: object
+      properties:
+        conservador: { $ref: "#/components/schemas/FinancialScenario" }
+        probable: { $ref: "#/components/schemas/FinancialScenario" }
+        optimista: { $ref: "#/components/schemas/FinancialScenario" }
+      required: [conservador, probable, optimista]
+    StrategyResult:
+      type: object
+      properties:
+        strategy: { type: string }
+        label: { type: string }
+        base: { $ref: "#/components/schemas/FinancialScenario" }
+        scenarios: { $ref: "#/components/schemas/ScenarioBreakdown" }
+      required: [strategy, label, base, scenarios]
+    InvestmentScores:
+      type: object
+      properties:
+        overall: { type: number }
+        location: { type: number }
+        demand: { type: number }
+        profitability: { type: number }
+        risk: { type: number }
+        liquidity: { type: number }
+        regulatoryRisk: { type: string, enum: [bajo, moderado, alto] }
+        vacancyRisk: { type: string, enum: [bajo, moderado, alto] }
+        classification: { type: string, enum: [excelente_oportunidad, buena_oportunidad, oportunidad_moderada, riesgo_alto] }
+      required: [overall, location, demand, profitability, risk, liquidity, regulatoryRisk, vacancyRisk, classification]
+    AIInsight:
+      type: object
+      properties:
+        summary: { type: string }
+        strengths: { type: array, items: { type: string } }
+        weaknesses: { type: array, items: { type: string } }
+        recommendations: { type: array, items: { type: string } }
+        bestStrategy: { type: string }
+        riskWarnings: { type: array, items: { type: string } }
+      required: [summary, strengths, weaknesses, recommendations, bestStrategy, riskWarnings]
+    RentalEstimateResult:
+      type: object
+      properties:
+        tradicional: { $ref: "#/components/schemas/StrategyResult" }
+        temporal: { $ref: "#/components/schemas/StrategyResult" }
+        turistico: { $ref: "#/components/schemas/StrategyResult" }
+        scores: { $ref: "#/components/schemas/InvestmentScores" }
+        aiInsight: { $ref: "#/components/schemas/AIInsight" }
+        bestStrategy: { type: string }
+        zoneProfile: { $ref: "#/components/schemas/ZoneProfile" }
+      required: [tradicional, temporal, turistico, scores, aiInsight, bestStrategy, zoneProfile]
+    CreateAnalysisBody:
+      type: object
+      properties:
+        property: { $ref: "#/components/schemas/PropertyInputs" }
+        title: { type: string }
+      required: [property]
+    Analysis:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        property: { $ref: "#/components/schemas/PropertyInputs" }
+        result: { $ref: "#/components/schemas/RentalEstimateResult" }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, property, result, createdAt, updatedAt]
+    ComparableProperty:
+      type: object
+      properties:
+        id: { type: string }
+        address: { type: string }
+        zone: { type: string }
+        propertyType: { type: string }
+        builtAreaM2: { type: number }
+        bedrooms: { type: integer }
+        bathrooms: { type: integer }
+        furnished: { type: boolean }
+        monthlyRentTradicional: { type: number }
+        monthlyRentTemporal: { type: number }
+        nightlyRateTuristico: { type: number }
+        occupancyRate: { type: number }
+        priceForSale: { type: number }
+        amenities: { type: array, items: { type: string } }
+        lastUpdated: { type: string }
+      required: [id, address, zone, propertyType, builtAreaM2, bedrooms, bathrooms, furnished, monthlyRentTradicional, monthlyRentTemporal, nightlyRateTuristico, occupancyRate, lastUpdated]
+    AnalysisReport:
+      type: object
+      properties:
+        analysis: { $ref: "#/components/schemas/Analysis" }
+        comparables: { type: array, items: { $ref: "#/components/schemas/ComparableProperty" } }
+        neighborhoodInsights:
+          type: object
+          properties:
+            description: { type: string }
+            nearbyPOIs: { type: array, items: { type: string } }
+            strengths: { type: array, items: { type: string } }
+            risks: { type: array, items: { type: string } }
+          required: [description, nearbyPOIs, strengths, risks]
+        generatedAt: { type: string }
+      required: [analysis, comparables, neighborhoodInsights, generatedAt]
