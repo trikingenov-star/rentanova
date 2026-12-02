@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useSearch } from "wouter";
+import { useFx } from "@/hooks/useFx";
 import { AppLayout } from "@/components/AppLayout";
 import { useGetZones, useCreateAnalysis } from "@workspace/api-client-react";
 import type { PropertyInputs } from "@workspace/api-client-react";
@@ -129,6 +130,13 @@ export default function AnalysisForm() {
   const { data: zones } = useGetZones();
   const createAnalysis = useCreateAnalysis();
   const { canAnalyze, recordAnalysis } = usePlan();
+  const { fx } = useFx();
+
+  // Listings link here with the sale price in USD; convert it with today's rate once it is known.
+  useEffect(() => {
+    const usd = new URLSearchParams(search).get("purchasePriceUsd");
+    if (usd && fx?.rate) setForm(f => (f.purchasePrice ? f : { ...f, purchasePrice: String(Math.round(Number(usd) * fx.rate)) }));
+  }, [search, fx?.rate]);
 
   const set = (key: keyof FormData, value: unknown) => setForm(f => ({ ...f, [key]: value }));
 

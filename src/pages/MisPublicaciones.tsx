@@ -18,7 +18,7 @@ function analyzeHref(p: { zone: string; propertyType: string; sqmBuilt: number |
   if (p.bedrooms != null) q.set("bedrooms", String(Math.min(p.bedrooms, 5)));
   if (p.bathrooms) q.set("bathrooms", String(Math.min(Math.max(p.bathrooms, 1), 4)));
   if (p.furnished) q.set("furnished", "true");
-  if (p.priceSaleUsd) q.set("purchasePrice", String(Math.round(p.priceSaleUsd * 6.9)));
+  if (p.priceSaleUsd) q.set("purchasePriceUsd", String(p.priceSaleUsd));
   return `/analizar?${q.toString()}`;
 }
 

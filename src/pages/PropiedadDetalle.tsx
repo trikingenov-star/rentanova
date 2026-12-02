@@ -395,7 +395,7 @@ export default function PropiedadDetalle() {
                     ...(p.floor != null ? { floor: String(p.floor) } : {}),
                     ...(p.ageYears != null ? { ageYears: String(p.ageYears) } : {}),
                     ...(p.furnished ? { furnished: "true" } : {}),
-                    ...(p.priceSaleUsd ? { purchasePrice: String(Math.round(p.priceSaleUsd * 6.9)) } : {}),
+                    ...(p.priceSaleUsd ? { purchasePriceUsd: String(p.priceSaleUsd) } : {}),
                   }).toString()}`}>
                     <button className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition">
                       Analizar inversión <ArrowRight size={12} />
