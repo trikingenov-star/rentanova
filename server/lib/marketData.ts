@@ -31,7 +31,10 @@ async function load() {
   if (comps.length) setComparables(comps.map(c => ({
     ...c, floor: n(c.floor), ageYears: n(c.ageYears), condition: n(c.condition), priceForSale: n(c.priceForSale),
   }) as ComparableProperty));
-  for (const s of stats) (SCZ_STR_MARKET as Record<string, unknown>)[s.key] = s.value;
+  for (const s of stats) {
+    if (s.key.startsWith("fx_")) continue; // live FX rate is served by services/fxRate, not the engine
+    (SCZ_STR_MARKET as Record<string, unknown>)[s.key] = s.value;
+  }
   marketDataSource = "database";
 }
 

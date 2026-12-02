@@ -9,6 +9,7 @@ import {
   Facebook, Copy, CheckCircle2, X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFx } from "@/hooks/useFx";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -80,13 +81,13 @@ function formatPrice(p: SeedProperty): string {
   return "—";
 }
 
-function formatPriceSub(p: SeedProperty): string {
+function formatPriceSub(p: SeedProperty, rate: number): string {
   if (p.operationType === "venta" && p.priceSaleUsd && p.sqmBuilt) {
     const perM2 = Math.round((p.priceSaleUsd / p.sqmBuilt));
     return `≈ $${perM2}/m² USD`;
   }
   if ((p.operationType === "alquiler_tradicional" || p.operationType === "alquiler_temporal") && p.rentMonthlyUsd) {
-    const bob = Math.round(p.rentMonthlyUsd * 6.90);
+    const bob = Math.round(p.rentMonthlyUsd * rate);
     return `≈ Bs. ${bob.toLocaleString("es-BO")}/mes`;
   }
   if (p.operationType === "airbnb" && p.nightlyRateUsd) {
@@ -151,6 +152,7 @@ export default function PropiedadDetalle() {
   const [activeImg, setActiveImg] = useState(0);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { rate: fxRate } = useFx();
 
   if (isLoading) {
     return (
@@ -186,7 +188,7 @@ export default function PropiedadDetalle() {
   const op = OPERATION_LABELS[p.operationType] ?? { label: p.operationType, color: "bg-gray-100 text-gray-600 border-gray-200" };
   const waUrl = buildWhatsAppUrl(p.agentPhone, p);
   const shareUrl = buildShareWhatsApp(p);
-  const priceSub = formatPriceSub(p);
+  const priceSub = formatPriceSub(p, fxRate);
   const images = p.images ?? [];
 
   const pageUrl = window.location.href;

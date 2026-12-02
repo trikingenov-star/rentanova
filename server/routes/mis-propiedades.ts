@@ -2,6 +2,8 @@ import { Router } from "express";
 import { db, propertiesTable } from "../db/index.js";
 import { eq, and, desc } from "drizzle-orm";
 import { getUserId } from "../lib/auth.js";
+import { getUsdBobRate } from "../services/fxRate.js";
+import { withLiveBob } from "./properties.js";
 
 const router = Router();
 
@@ -13,7 +15,8 @@ router.get("/", async (req, res) => {
     const props = await db.select().from(propertiesTable)
       .where(and(eq(propertiesTable.source, "manual"), eq(propertiesTable.userId, getUserId(req))))
       .orderBy(desc(propertiesTable.createdAt));
-    res.json({ total: props.length, properties: props });
+    const rate = await getUsdBobRate();
+    res.json({ total: props.length, properties: props.map(p => withLiveBob(p, rate)) });
   } catch (err) {
     console.error("Error cargando propiedades:", err);
     res.status(500).json({ error: "Error al cargar propiedades" });
@@ -35,7 +38,7 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ error: "Faltan campos obligatorios: título, tipo de operación, tipo de propiedad, zona, dirección" });
     }
 
-    const BOB_RATE = 6.90;
+    const BOB_RATE = await getUsdBobRate();
     const rent = num(rentMonthlyUsd);
 
     const [created] = await db.insert(propertiesTable).values({

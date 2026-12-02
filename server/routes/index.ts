@@ -9,10 +9,12 @@ import backtestingRouter from "./backtesting.js";
 import tendenciasRouter from "./tendencias.js";
 import propertiesRouter from "./properties.js";
 import misPropiedadesRouter from "./mis-propiedades.js";
+import fxRouter from "./fx.js";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(fxRouter);
 router.use("/zones", zonesRouter);
 router.use("/comparables", comparablesRouter);
 router.use("/estimate", estimateRouter);

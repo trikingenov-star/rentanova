@@ -6,6 +6,7 @@ import {
   AlertCircle, CheckCircle2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFx } from "@/hooks/useFx";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -160,6 +161,7 @@ function SectionCard({ title, children }: { title: string; children: React.React
 export default function NuevaPropiedad() {
   const [, navigate] = useLocation();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { rate: fxRate } = useFx();
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -422,7 +424,7 @@ export default function NuevaPropiedad() {
             <div>
               <Label required>Alquiler mensual (USD)</Label>
               <Input type="number" min="0" value={form.rentMonthlyUsd} onChange={set("rentMonthlyUsd")} placeholder="Ej: 600" />
-              <p className="text-xs text-gray-400 mt-1">Se mostrará automáticamente en USD y BOB (Bs.{form.rentMonthlyUsd ? Math.round(Number(form.rentMonthlyUsd) * 6.90).toLocaleString("es-BO") : "0"}/mes)</p>
+              <p className="text-xs text-gray-400 mt-1">Se mostrará automáticamente en USD y BOB (Bs.{form.rentMonthlyUsd ? Math.round(Number(form.rentMonthlyUsd) * fxRate).toLocaleString("es-BO") : "0"}/mes)</p>
             </div>
           )}
           {showNightly && (

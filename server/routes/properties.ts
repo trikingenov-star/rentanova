@@ -2,6 +2,7 @@ import { Router } from "express";
 import { and, eq, or } from "drizzle-orm";
 import { db, propertiesTable, type Property } from "../db/index.js";
 import { SEED_PROPERTIES, type SeedProperty } from "../data/properties.js";
+import { getUsdBobRate } from "../services/fxRate.js";
 
 const router = Router();
 
@@ -25,16 +26,22 @@ export function toListing(p: Property): SeedProperty {
 }
 
 // Public listings = demo/seed listings + every agent's own active listings.
+// USD is the source of truth; the BOB equivalent is recomputed with the live rate on every read.
+export function withLiveBob<T extends { rentMonthlyUsd?: number | null; rentMonthlyBob?: number | null }>(p: T, rate: number): T {
+  return p.rentMonthlyUsd ? { ...p, rentMonthlyBob: Math.round(p.rentMonthlyUsd * rate) } : p;
+}
+
 async function loadActive(): Promise<SeedProperty[]> {
+  const rate = await getUsdBobRate();
   try {
     const rows = await db.select().from(propertiesTable)
       .where(and(eq(propertiesTable.status, "active"), or(eq(propertiesTable.source, "seed"), eq(propertiesTable.source, "manual"))))
       .orderBy(propertiesTable.id);
-    if (rows.length > 0) return rows.map(toListing);
+    if (rows.length > 0) return rows.map(toListing).map(p => withLiveBob(p, rate));
   } catch (err) {
     console.error("[properties] DB unavailable, using bundled demo listings", err);
   }
-  return SEED_PROPERTIES.filter(p => p.status === "active");
+  return SEED_PROPERTIES.filter(p => p.status === "active").map(p => withLiveBob(p, rate));
 }
 
 // GET /api/properties — filtros: operationType, propertyType, zone, subzone,
